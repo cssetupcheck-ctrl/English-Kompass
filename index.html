@@ -1,0 +1,732 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E6F5C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Englisch Kompass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm column like a pocket notebook; lessons fill the screen with a bottom answer sheet. */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#18262B; --muted:#5C6B6F; --line:#DCE2DE;
+  --accent:#0E6F5C; --accent-soft:#D8EEE7; --amber:#B86E00; --amber-soft:#FBEBD2;
+  --flame:#D9480F; --bad:#B4372F; --bad-soft:#F8DEDB;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101719; --surface:#182326; --ink:#E6EEEB; --muted:#98A8A6; --line:#2A3A3D;
+  --accent:#4CC4A6; --accent-soft:#16352F; --amber:#F0A940; --amber-soft:#3A2A12;
+  --flame:#FF8A4C; --bad:#F07A70; --bad-soft:#3D1E1B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101719; --surface:#182326; --ink:#E6EEEB; --muted:#98A8A6; --line:#2A3A3D;
+  --accent:#4CC4A6; --accent-soft:#16352F; --amber:#F0A940; --amber-soft:#3A2A12;
+  --flame:#FF8A4C; --bad:#F07A70; --bad-soft:#3D1E1B; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 150px}
+.wrap{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.35rem;font-weight:800}
+h2{font-size:1.3rem;font-weight:800}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.chip svg{width:18px;height:18px}
+.chip.flame{color:var(--flame)}
+.chip.flame.off{color:var(--muted)}
+.chip.xp{color:var(--amber)}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{background:var(--line)}
+.iconbtn svg{width:22px;height:22px}
+.label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.note{font-size:.85rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.goal{height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.goal i{display:block;height:100%;background:var(--amber);width:0;transition:width .4s}
+.goal.green i{background:var(--accent)}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;color:var(--muted)}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.dot svg{width:16px;height:16px}
+.day.done .dot{background:var(--flame);border-color:var(--flame);color:var(--surface)}
+.day.today span{color:var(--ink);font-weight:700}
+.streakline{display:flex;align-items:center;gap:12px}
+.streakline .big{font-family:var(--f-display);font-size:2.4rem;font-weight:800;color:var(--flame);line-height:1;font-variant-numeric:tabular-nums}
+.streakline.off .big{color:var(--muted)}
+
+.start{width:100%;padding:18px;border-radius:18px;background:var(--accent);color:var(--bg);font-family:var(--f-display);font-weight:800;font-size:1.25rem;
+  box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,var(--ink))}
+.start:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 60%,var(--ink))}
+.start small{display:block;font-family:var(--f-body);font-weight:500;font-size:.85rem;opacity:.85}
+.modes{display:flex;flex-direction:column;gap:10px}
+.mode{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.mode:hover{border-color:var(--accent)}
+.mode .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.mode .ic svg{width:24px;height:24px}
+.mode.job .ic{background:var(--amber-soft);color:var(--amber)}
+.mode h3{font-size:1.05rem}
+.mode p{font-size:.85rem;color:var(--muted)}
+.pill{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.zero{background:var(--line);color:var(--muted)}
+input[type=number],input[type=text],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=number]{width:6.5em}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.primary{padding:12px 18px;border-radius:var(--r);background:var(--accent);color:var(--bg);font-weight:600}
+.secondary{padding:12px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:500}
+.danger{color:var(--bad)}
+.linkish{color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.85rem;align-self:flex-start}
+
+/* lesson */
+.lbar{display:flex;align-items:center;gap:10px}
+.lbar .goal{flex:1;height:14px}
+.task{display:flex;flex-direction:column;gap:16px;padding-top:6px}
+.task h2{font-size:1.35rem}
+.prompt{display:flex;gap:10px;align-items:flex-start}
+.prompt .word{font-family:var(--f-display);font-size:1.7rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.prompt .sent{font-size:1.15rem;font-weight:500;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-width:0}
+.new{align-self:flex-start;background:var(--amber-soft);color:var(--amber);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.spk{flex:none;width:48px;height:48px;border-radius:14px;background:var(--accent);color:var(--bg);display:grid;place-items:center}
+.spk svg{width:24px;height:24px}
+.spk.small{width:40px;height:40px;background:var(--accent-soft);color:var(--accent)}
+.listen{display:flex;gap:14px;justify-content:center;align-items:center;padding:10px 0}
+.listen .spk{width:84px;height:84px;border-radius:22px}
+.listen .spk svg{width:40px;height:40px}
+.listen .spk.small{width:56px;height:56px;border-radius:16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;padding:14px 16px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface);font-weight:500;box-shadow:0 2px 0 var(--line)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.answer-line{min-height:110px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px 0;
+  background:repeating-linear-gradient(to bottom,transparent 0 50px,var(--line) 50px 52px)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{padding:9px 13px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:500;box-shadow:0 2px 0 var(--line)}
+.tile.used{visibility:hidden}
+.typein{width:100%;font-size:1.15rem;padding:14px}
+
+/* bottom sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sheet.ok{background:var(--accent-soft);border-color:transparent}
+.sheet.no{background:var(--bad-soft);border-color:transparent}
+.sheet h3{font-size:1.2rem}
+.sheet.ok h3{color:var(--accent)}
+.sheet.no h3{color:var(--bad)}
+.sheet .sol{font-weight:600}
+.sheet .hint{font-size:.88rem}
+.check{width:100%;padding:16px;border-radius:var(--r);font-weight:700;font-size:1.05rem;background:var(--accent);color:var(--bg)}
+.check:disabled{background:var(--line);color:var(--muted)}
+.sheet.no .check{background:var(--bad)}
+
+/* result */
+.result{text-align:center;align-items:center;gap:14px;padding-top:24px}
+.result .xpbig{font-family:var(--f-display);font-size:3.4rem;font-weight:800;color:var(--amber);line-height:1}
+.result .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.result .boxes div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.result .boxes b{display:block;font-family:var(--f-display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.result .boxes span{font-size:.78rem;color:var(--muted)}
+textarea{width:100%;min-height:80px;font:inherit;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:.9rem;z-index:30;width:max-content;max-width:min(90vw,420px);text-align:center}
+.stoptts{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:25;background:var(--ink);color:var(--bg);font-size:.85rem;font-weight:600;padding:8px 12px;border-radius:99px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top" id="topbar">
+    <button class="iconbtn" id="backBtn" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <h1 id="title">Englisch Kompass</h1>
+    <span class="chip flame" id="chipStreak" title="Tage in Folge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5.5-1.5 8 0 1.2.8 2 1.8 2 1.3 0 2-1.2 1.7-3 2.4 1.6 4 4.2 4 7a6 6 0 0 1-12 0c0-4.3 4-6.6 6-14z"/></svg><span id="cStreak">0</span></span>
+    <span class="chip xp" id="chipXp" title="XP heute"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span id="cXp">0</span></span>
+    <button class="iconbtn" id="setBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="wrap">
+    <section class="panel">
+      <div class="streakline" id="streakLine"><span class="big" id="hStreak">0</span><div><b id="hStreakTxt">Tage in Folge</b><p class="note" id="hStreakSub"></p></div></div>
+      <div class="week" id="week"></div>
+    </section>
+
+    <section class="panel" id="importCard" hidden>
+      <h3>Schon eine Serie in einer anderen App?</h3>
+      <p class="note">Trag ein, wie viele Tage du schon am Stück lernst. Die Serie läuft hier dann einfach weiter.</p>
+      <div class="btns"><input type="number" id="impN" min="0" max="5000" inputmode="numeric" placeholder="z. B. 380" aria-label="Bisherige Serie in Tagen"><button class="primary" id="impOk">Übernehmen</button><button class="secondary" id="impNo">Nein danke</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="row"><span class="label">Tagesziel</span><span class="note" id="goalText"></span></div>
+      <div class="goal" id="goalWrap"><i id="goalBar"></i></div>
+    </section>
+
+    <button class="start" data-go="mix">Lektion starten<small id="startSub">ca. 3 Minuten, gemischte Aufgaben</small></button>
+
+    <section class="modes" aria-label="Themen">
+      <span class="label">Oder gezielt üben</span>
+      <button class="mode job" data-go="fach">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></span>
+        <span><h3>Schmierstoffe & KSS</h3><p>Fachwörter, Anfragen, Bestellung, Lieferung, Datenblätter</p></span><span class="pill" id="pFach">0</span></button>
+      <button class="mode" data-go="vok">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></span>
+        <span><h3>Wortschatz</h3><p>Wichtige Wörter und falsche Freunde</p></span><span class="pill" id="pVok">0</span></button>
+      <button class="mode job" data-go="job">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+        <span><h3>Englisch für die Arbeit</h3><p>E-Mails, Meetings, Telefon, Smalltalk</p></span><span class="pill" id="pJob">0</span></button>
+      <button class="mode" data-go="hear">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg></span>
+        <span><h3>Hörtraining</h3><p>Nur Aufgaben zum Zuhören</p></span><span class="pill zero">Hören</span></button>
+    </section>
+    <p class="note" id="ttsNote" hidden>Auf diesem Gerät ist keine englische Sprachausgabe verfügbar. Höraufgaben werden deshalb ausgelassen.</p>
+    <p class="note">Ohne Werbung und ohne Anmeldung. Der Fortschritt wird auf diesem Handy gespeichert.</p>
+  </main>
+
+  <!-- LESSON -->
+  <section id="lesson" hidden class="wrap">
+    <div class="lbar"><div class="goal green"><i id="lesBar"></i></div></div>
+    <div class="task" id="task"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" hidden class="wrap result"></section>
+
+  <!-- SETTINGS -->
+  <section id="settings" hidden class="wrap">
+    <div class="panel">
+      <div class="row"><label for="optGoal">Tagesziel</label>
+        <select id="optGoal"><option value="10">Locker, 10 XP</option><option value="20">Normal, 20 XP</option><option value="30">Ernsthaft, 30 XP</option><option value="50">Intensiv, 50 XP</option></select></div>
+      <div class="row"><label for="optNew">Neue Wörter pro Lektion</label>
+        <select id="optNew"><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div>
+      <div class="row"><label for="optAccent">Aussprache</label>
+        <select id="optAccent"><option value="en-GB">Britisch</option><option value="en-US">Amerikanisch</option></select></div>
+      <div class="row"><label for="optRate">Sprechtempo</label>
+        <select id="optRate"><option value="0.75">Langsam</option><option value="0.9">Mittel</option><option value="1">Normal</option></select></div>
+    </div>
+    <div class="panel">
+      <h3>Ton</h3>
+      <p class="note" id="ttsStatus"></p>
+      <button class="secondary" id="testVoice">Ton testen</button>
+      <p class="note"><b>Wenn nichts zu hören ist, auf Android:</b></p>
+      <ol class="note" style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+        <li>Die Medienlautstärke lauter stellen (Lautstärketaste drücken, dann den Regler für Medien).</li>
+        <li>Den Link in Chrome öffnen, nicht in der Claude-App oder in einer Messenger-App.</li>
+        <li>In den Handy-Einstellungen nach „Text-in-Sprache“ suchen. Als bevorzugtes Modul „Sprachdienste von Google“ wählen.</li>
+        <li>Beim Zahnrad daneben unter „Sprachdaten installieren“ Englisch herunterladen.</li>
+        <li>Diese Seite neu laden und hier noch einmal „Ton testen“ tippen.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Serie</h3>
+      <p class="note">Hier kannst du eine bestehende Serie aus einer anderen App eintragen oder korrigieren. Die Zahl gilt bis einschließlich gestern.</p>
+      <div class="btns"><input type="number" id="setStreak" min="0" max="5000" inputmode="numeric" aria-label="Serie bis gestern in Tagen"><button class="secondary" id="setStreakOk">Speichern</button></div>
+    </div>
+    <div class="panel">
+      <h3>Tägliche Erinnerung</h3>
+      <p class="note">Diese App kann keine Benachrichtigungen schicken, solange sie nicht geöffnet ist. Am verlässlichsten ist ein täglicher Wecker oder eine Kalender-Erinnerung am Handy, zum Beispiel jeden Abend um 20 Uhr mit dem Titel „Englisch“.</p>
+    </div>
+    <div class="panel">
+      <h3>Sicherung</h3>
+      <p class="note">Der Fortschritt liegt nur in diesem Browser. Wer die Browserdaten löscht, verliert ihn. Kopiere den Code ab und zu und schick ihn dir selbst, dann kannst du ihn wieder einspielen.</p>
+      <div class="btns"><button class="secondary" id="mkBackup">Code anzeigen</button><button class="secondary" id="copyBackup">Kopieren</button><button class="secondary" id="loadBackup">Code einspielen</button></div>
+      <textarea id="backup" aria-label="Sicherungscode" placeholder="Hier erscheint der Code. Oder füge einen gespeicherten Code ein."></textarea>
+    </div>
+    <div class="panel"><div class="row"><span>Alles zurücksetzen</span><button class="secondary danger" id="resetBtn">Fortschritt löschen</button></div></div>
+  </section>
+</div>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<button class="stoptts" id="stopTts" hidden aria-label="Vorlesen stoppen">■ Stopp</button>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const VOK = [
+ ["reliable","zuverlässig","She is a very reliable colleague.","Sie ist eine sehr zuverlässige Kollegin."],
+ ["to postpone","verschieben (zeitlich)","We have to postpone the meeting until Friday.","Wir müssen das Meeting auf Freitag verschieben."],
+ ["deadline","Frist, Abgabetermin","The deadline for the report is next Monday.","Die Frist für den Bericht ist nächsten Montag."],
+ ["to improve","verbessern","I want to improve my English.","Ich möchte mein Englisch verbessern."],
+ ["available","verfügbar, erreichbar","Are you available for a call tomorrow?","Hast du morgen Zeit für ein Telefonat?"],
+ ["to attach","anhängen (an eine E-Mail)","I have attached the file to this email.","Ich habe die Datei an diese E-Mail angehängt."],
+ ["to suggest","vorschlagen","I suggest that we start earlier.","Ich schlage vor, dass wir früher anfangen."],
+ ["although","obwohl","Although it was raining, we went for a walk.","Obwohl es regnete, gingen wir spazieren."],
+ ["to consider","in Betracht ziehen, überlegen","We should consider all options.","Wir sollten alle Möglichkeiten in Betracht ziehen."],
+ ["to afford","sich leisten","We can't afford a new car right now.","Wir können uns gerade kein neues Auto leisten."],
+ ["to rely on","sich verlassen auf","You can always rely on me.","Du kannst dich immer auf mich verlassen."],
+ ["to achieve","erreichen (ein Ziel)","She achieved her goal.","Sie hat ihr Ziel erreicht."],
+ ["eventually","schließlich, irgendwann","Eventually, we found the right solution.","Schließlich haben wir die richtige Lösung gefunden.","Falscher Freund: heißt nicht „eventuell“. Eventuell = maybe / possibly."],
+ ["actually","eigentlich, tatsächlich","Actually, I prefer tea.","Eigentlich trinke ich lieber Tee.","Falscher Freund: heißt nicht „aktuell“. Aktuell = current."],
+ ["to become","werden","He wants to become a teacher.","Er möchte Lehrer werden.","Falscher Freund: heißt nicht „bekommen“. Bekommen = to get / to receive."],
+ ["to receive","erhalten, bekommen","Did you receive my message?","Hast du meine Nachricht bekommen?"],
+ ["sensible","vernünftig","That is a sensible decision.","Das ist eine vernünftige Entscheidung.","Falscher Freund: „sensibel“ heißt sensitive."],
+ ["sensitive","empfindlich, heikel, sensibel","This topic is very sensitive.","Dieses Thema ist sehr heikel."],
+ ["to borrow","(sich) ausleihen","Can I borrow your pen?","Kann ich mir deinen Stift ausleihen?","Borrow = von jemandem nehmen. Lend = jemandem geben."],
+ ["to lend","(jemandem) leihen","Could you lend me ten euros?","Könntest du mir zehn Euro leihen?"],
+ ["to complain","sich beschweren","The customer complained about the delay.","Der Kunde hat sich über die Verzögerung beschwert."],
+ ["delay","Verzögerung, Verspätung","Sorry for the delay.","Entschuldigung für die Verzögerung."],
+ ["to require","erfordern, benötigen","This job requires good English.","Dieser Job erfordert gutes Englisch."],
+ ["to apply for","sich bewerben um, beantragen","She applied for a new job.","Sie hat sich um eine neue Stelle beworben."],
+ ["to make sure","sicherstellen, darauf achten","Please make sure the door is locked.","Bitte schau, dass die Tür abgesperrt ist."],
+ ["to figure out","herausfinden, verstehen","I need to figure out how this works.","Ich muss herausfinden, wie das funktioniert."],
+ ["to get used to","sich gewöhnen an","I'm getting used to the new software.","Ich gewöhne mich an die neue Software.","Nach „to“ kommt hier die -ing-Form: I'm getting used to working from home."],
+ ["to look forward to","sich freuen auf","I'm looking forward to the weekend.","Ich freue mich aufs Wochenende.","Nach „to“ kommt die -ing-Form: I look forward to hearing from you."],
+ ["to run out of","ausgehen (Vorrat)","We've run out of milk.","Uns ist die Milch ausgegangen."],
+ ["to deal with","sich kümmern um, umgehen mit","I'll deal with this problem tomorrow.","Ich kümmere mich morgen um dieses Problem."],
+ ["to point out","hinweisen auf","She pointed out a mistake in the report.","Sie hat auf einen Fehler im Bericht hingewiesen."],
+ ["to bring up","ansprechen (ein Thema)","I'd like to bring up one more point.","Ich möchte noch einen Punkt ansprechen."],
+ ["to put off","aufschieben","Don't put off your homework.","Schieb deine Hausaufgaben nicht auf."],
+ ["to turn down","ablehnen","He turned down the offer.","Er hat das Angebot abgelehnt."],
+ ["to find out","erfahren, herausfinden","I found out about it yesterday.","Ich habe es gestern erfahren."],
+ ["to catch up","sich austauschen; aufholen","Let's catch up next week.","Lass uns nächste Woche wieder einmal reden."],
+ ["obviously","offensichtlich","Obviously, he was tired.","Er war offensichtlich müde."],
+ ["probably","wahrscheinlich","It will probably rain tomorrow.","Morgen regnet es wahrscheinlich."],
+ ["hardly","kaum","I could hardly hear him.","Ich konnte ihn kaum hören.","Nicht verwechseln mit „hard“ (hart, schwer)."],
+ ["rather","ziemlich; eher, lieber","The test was rather difficult.","Der Test war ziemlich schwierig."],
+ ["to recommend","empfehlen","Can you recommend a good restaurant?","Kannst du ein gutes Restaurant empfehlen?"],
+ ["opportunity","Gelegenheit, Chance","This is a great opportunity.","Das ist eine tolle Gelegenheit."],
+ ["experience","Erfahrung, Erlebnis","She has a lot of experience.","Sie hat viel Erfahrung."],
+ ["responsible","verantwortlich","Who is responsible for this project?","Wer ist für dieses Projekt verantwortlich?"],
+ ["to agree","zustimmen, einverstanden sein","I completely agree with you.","Ich stimme dir völlig zu.","Man sagt „I agree“, nicht „I am agree“."],
+ ["to disagree","anderer Meinung sein","I'm afraid I disagree.","Da bin ich leider anderer Meinung."],
+ ["appointment","Termin","I have a doctor's appointment at three.","Ich habe um drei einen Arzttermin.","Für Abgabetermine sagt man „deadline“, nicht „appointment“."],
+ ["to cancel","absagen, stornieren","I had to cancel my appointment.","Ich musste meinen Termin absagen."],
+ ["to remind","(jemanden) erinnern","Please remind me to call him.","Bitte erinnere mich daran, ihn anzurufen.","Remind = jemand anderen erinnern. Remember = sich selbst erinnern."],
+ ["to remember","sich erinnern, daran denken","I can't remember his name.","Ich kann mich nicht an seinen Namen erinnern."],
+ ["confident","selbstsicher, zuversichtlich","I feel more confident now.","Ich fühle mich jetzt sicherer."],
+ ["to expect","erwarten","We expect an answer by Friday.","Wir erwarten bis Freitag eine Antwort."],
+ ["to argue","streiten; argumentieren","They argued about money.","Sie haben über Geld gestritten."],
+ ["to mention","erwähnen","He didn't mention the price.","Er hat den Preis nicht erwähnt."],
+ ["to increase","steigen, erhöhen","Prices have increased a lot.","Die Preise sind stark gestiegen."],
+ ["to decrease","sinken, verringern","The number of customers has decreased.","Die Zahl der Kunden ist gesunken."],
+ ["issue","Problem, Thema, Angelegenheit","We have an issue with the printer.","Wir haben ein Problem mit dem Drucker."],
+ ["to handle","bewältigen, erledigen","Can you handle this alone?","Schaffst du das allein?"],
+ ["quite","ziemlich; ganz","The hotel was quite nice.","Das Hotel war ganz nett."],
+ ["to be in charge of","zuständig sein für","Who is in charge of the budget?","Wer ist für das Budget zuständig?"],
+ ["to warn","warnen","I warned you about this.","Ich habe dich davor gewarnt."],
+ ["to notice","bemerken, auffallen","Did you notice anything strange?","Ist dir etwas Seltsames aufgefallen?"],
+ ["to pretend","so tun, als ob","He pretended to be busy.","Er tat so, als wäre er beschäftigt."],
+ ["to lack","fehlen, mangeln an","The team lacks experience.","Dem Team fehlt es an Erfahrung."],
+ ["instead","stattdessen","Let's take the train instead.","Nehmen wir stattdessen den Zug."],
+ ["meanwhile","inzwischen, in der Zwischenzeit","Meanwhile, I'll prepare the slides.","In der Zwischenzeit bereite ich die Folien vor."],
+ ["to be supposed to","sollen (es wird erwartet)","I'm supposed to finish this today.","Ich soll das heute fertig machen."],
+ ["to provide","bereitstellen, anbieten","We provide free training.","Wir bieten kostenlose Schulungen an."],
+ ["to confirm","bestätigen","Could you confirm the date, please?","Könnten Sie bitte das Datum bestätigen?"],
+ ["to explain","erklären","Could you explain that again?","Könntest du das noch einmal erklären?","Man sagt „explain it to me“, nicht „explain me it“."]
+];
+const JOB = [
+ ["E-Mail","Ich hoffe, es geht Ihnen gut.","I hope you are well."],
+ ["E-Mail","Danke für Ihre schnelle Antwort.","Thank you for your quick reply."],
+ ["E-Mail","Im Anhang finden Sie den Bericht.","Please find the report attached."],
+ ["E-Mail","Ich melde mich bis Freitag bei Ihnen.","I'll get back to you by Friday."],
+ ["E-Mail","Könnten Sie mir bitte die aktuelle Version schicken?","Could you please send me the latest version?","„Aktuell“ heißt hier latest oder current, nicht actual."],
+ ["E-Mail","Bei Fragen melden Sie sich gerne.","Please let me know if you have any questions."],
+ ["E-Mail","Ich freue mich auf Ihre Antwort.","I look forward to hearing from you."],
+ ["E-Mail","Entschuldigen Sie die späte Antwort.","Sorry for the late reply."],
+ ["E-Mail","Nur eine kurze Erinnerung an das Meeting morgen.","Just a quick reminder about tomorrow's meeting."],
+ ["E-Mail","Ich habe meine Kollegin in CC gesetzt.","I've copied in my colleague."],
+ ["E-Mail","Mit freundlichen Grüßen","Kind regards","Etwas förmlicher: Best regards. Sehr förmlich: Yours sincerely."],
+ ["Meeting","Sollen wir anfangen?","Shall we get started?"],
+ ["Meeting","Könnten Sie das bitte wiederholen?","Could you repeat that, please?"],
+ ["Meeting","Ich bin nicht sicher, ob ich das richtig verstanden habe.","I'm not sure I understood that correctly."],
+ ["Meeting","Meinen Sie, dass wir mehr Zeit brauchen?","Do you mean that we need more time?"],
+ ["Meeting","Darf ich kurz etwas ergänzen?","Can I just add something?"],
+ ["Meeting","Da stimme ich zu.","I agree with that."],
+ ["Meeting","Ich sehe das etwas anders.","I see it a bit differently."],
+ ["Meeting","Kommen wir zum nächsten Punkt.","Let's move on to the next point."],
+ ["Meeting","Ich fasse kurz zusammen.","Let me sum up."],
+ ["Meeting","Was sind die nächsten Schritte?","What are the next steps?"],
+ ["Meeting","Wer kümmert sich darum?","Who will take care of this?"],
+ ["Meeting","Können wir das auf nächste Woche verschieben?","Can we postpone this until next week?"],
+ ["Telefon","Hallo, hier spricht Anna von der Firma Huber.","Hi, this is Anna from Huber.","Am Telefon sagt man „this is …“, nicht „here is …“."],
+ ["Telefon","Könnten Sie bitte etwas langsamer sprechen?","Could you speak a bit more slowly, please?"],
+ ["Telefon","Entschuldigung, die Verbindung ist schlecht.","Sorry, you're breaking up."],
+ ["Telefon","Kann ich eine Nachricht hinterlassen?","Can I leave a message?"],
+ ["Telefon","Könnten Sie das bitte buchstabieren?","Could you spell that, please?"],
+ ["Telefon","Ich verbinde Sie.","I'll put you through."],
+ ["Telefon","Einen Moment bitte.","Just a moment, please."],
+ ["Telefon","Ich rufe Sie zurück.","I'll call you back."],
+ ["Smalltalk","Wie war Ihr Wochenende?","How was your weekend?"],
+ ["Smalltalk","Haben Sie gut hergefunden?","Did you find us okay?"],
+ ["Smalltalk","Was machen Sie beruflich?","What do you do?"],
+ ["Smalltalk","Wie lange arbeiten Sie schon hier?","How long have you been working here?","Für „schon seit“ nimmt man das Present Perfect: have been working."],
+ ["Smalltalk","Schön, Sie kennenzulernen.","Nice to meet you."],
+ ["Smalltalk","Schönen Urlaub!","Enjoy your holiday!"],
+ ["Probleme","Entschuldigen Sie die Unannehmlichkeiten.","Sorry for the inconvenience."],
+ ["Probleme","Ich schaue mir das sofort an.","I'll look into it right away."],
+ ["Probleme","Das ist leider nicht möglich.","I'm afraid that's not possible."],
+ ["Probleme","Ich brauche noch etwas mehr Zeit.","I need a little more time."],
+ ["Probleme","Könnten Sie mir dabei helfen?","Could you help me with this?"]
+];
+
+const FACH = [
+ ["lubricant","Schmierstoff","We sell lubricants for industry.","Wir verkaufen Schmierstoffe für die Industrie."],
+ ["metalworking fluid","Kühlschmierstoff (KSS)","This metalworking fluid is water-miscible.","Dieser Kühlschmierstoff ist wassermischbar.","Im Alltag sagt man oft auch „coolant“ oder „cutting fluid“."],
+ ["coolant","Kühlschmierstoff, Kühlmittel","The coolant needs to be changed.","Der Kühlschmierstoff muss gewechselt werden."],
+ ["water-miscible","wassermischbar","We recommend a water-miscible product.","Wir empfehlen ein wassermischbares Produkt."],
+ ["neat oil","nicht wassermischbarer KSS, Schneidöl","For this job, a neat oil works better.","Für diese Bearbeitung ist ein Schneidöl besser.","Auch „straight oil“ oder „neat cutting oil“."],
+ ["emulsion","Emulsion","The emulsion looks milky.","Die Emulsion sieht milchig aus."],
+ ["concentrate","Konzentrat","Mix the concentrate with water.","Misch das Konzentrat mit Wasser."],
+ ["concentration","Konzentration","The concentration is too low.","Die Konzentration ist zu niedrig."],
+ ["grease","Schmierfett","This bearing needs grease.","Dieses Lager braucht Schmierfett."],
+ ["hydraulic oil","Hydrauliköl","The machine uses hydraulic oil.","Die Maschine verwendet Hydrauliköl."],
+ ["gear oil","Getriebeöl","Please check the gear oil level.","Bitte prüf den Getriebeölstand."],
+ ["engine oil","Motoröl","Which engine oil do you recommend?","Welches Motoröl empfehlen Sie?"],
+ ["base oil","Grundöl","The product is based on a synthetic base oil.","Das Produkt basiert auf einem synthetischen Grundöl."],
+ ["mineral oil","Mineralöl","Is this product mineral oil-based?","Basiert dieses Produkt auf Mineralöl?"],
+ ["additive","Additiv, Zusatz","The oil contains special additives.","Das Öl enthält spezielle Additive."],
+ ["viscosity","Viskosität","Which viscosity do you need?","Welche Viskosität brauchen Sie?"],
+ ["flash point","Flammpunkt","The flash point is above 200 °C.","Der Flammpunkt liegt über 200 °C."],
+ ["corrosion protection","Korrosionsschutz","The fluid offers good corrosion protection.","Die Flüssigkeit bietet guten Korrosionsschutz."],
+ ["wear","Verschleiß","Good lubrication reduces wear.","Gute Schmierung verringert den Verschleiß."],
+ ["friction","Reibung","Friction creates heat.","Reibung erzeugt Wärme."],
+ ["foam","Schaum; schäumen","The emulsion is foaming.","Die Emulsion schäumt."],
+ ["biocide","Biozid","A biocide helps against bacteria.","Ein Biozid hilft gegen Bakterien."],
+ ["bearing","Lager (Maschinenteil)","The bearing is worn out.","Das Lager ist verschlissen.","Achtung: Lager für Waren heißt „warehouse“."],
+ ["warehouse","Lager (Warenlager)","The goods are in our warehouse.","Die Ware ist in unserem Lager."],
+ ["shelf life","Haltbarkeit, Lagerfähigkeit","The shelf life is 24 months.","Die Haltbarkeit beträgt 24 Monate."],
+ ["drum","Fass","We deliver it in 200-litre drums.","Wir liefern es in 200-Liter-Fässern."],
+ ["pail","Eimer (Gebinde)","Grease is available in 18 kg pails.","Fett gibt es in 18-kg-Eimern."],
+ ["canister","Kanister","Do you also have 20-litre canisters?","Haben Sie auch 20-Liter-Kanister?"],
+ ["IBC","IBC-Container (1000 Liter)","We can also deliver in an IBC.","Wir können auch im IBC liefern.","IBC = intermediate bulk container."],
+ ["pack size","Gebindegröße","Which pack size would you like?","Welche Gebindegröße möchten Sie?"],
+ ["bulk delivery","Lieferung als lose Ware (Tankwagen)","Bulk delivery is cheaper per litre.","Lose Ware ist pro Liter günstiger."],
+ ["pallet","Palette","Four drums fit on one pallet.","Vier Fässer passen auf eine Palette."],
+ ["safety data sheet","Sicherheitsdatenblatt","Please find the safety data sheet attached.","Anbei das Sicherheitsdatenblatt.","Abkürzung: SDS."],
+ ["technical data sheet","technisches Datenblatt, Produktdatenblatt","The viscosity is in the technical data sheet.","Die Viskosität steht im technischen Datenblatt.","Abkürzung: TDS."],
+ ["approval","Freigabe (z. B. Herstellerfreigabe)","This oil has the approval of the manufacturer.","Dieses Öl hat die Freigabe des Herstellers.","Herstellerfreigabe heißt oft „OEM approval“."],
+ ["dangerous goods","Gefahrgut","This product is not classified as dangerous goods.","Dieses Produkt ist kein Gefahrgut."],
+ ["used oil","Altöl","We can also take back the used oil.","Wir können auch das Altöl zurücknehmen.","Auch „waste oil“."],
+ ["disposal","Entsorgung","The customer asks about disposal.","Der Kunde fragt nach der Entsorgung."],
+ ["quote","Angebot (Preisangebot)","I'll send you a quote today.","Ich schicke Ihnen heute ein Angebot.","Auch „quotation“. „Offer“ ist allgemeiner."],
+ ["enquiry","Anfrage","Thank you for your enquiry.","Danke für Ihre Anfrage.","Britisch „enquiry“, amerikanisch „inquiry“."],
+ ["purchase order","Bestellung (mit Bestellnummer)","Please send us a purchase order.","Bitte schicken Sie uns eine Bestellung.","Abkürzung: PO."],
+ ["delivery note","Lieferschein","The delivery note is missing.","Der Lieferschein fehlt."],
+ ["invoice","Rechnung","The invoice will follow by email.","Die Rechnung kommt per E-Mail."],
+ ["credit note","Gutschrift","We will send you a credit note.","Wir schicken Ihnen eine Gutschrift."],
+ ["lead time","Lieferzeit","The lead time is two weeks.","Die Lieferzeit beträgt zwei Wochen."],
+ ["in stock","lagernd, auf Lager","This product is in stock.","Dieses Produkt ist lagernd."],
+ ["out of stock","nicht lagernd, ausverkauft","Sorry, this item is out of stock.","Leider ist dieser Artikel nicht lagernd."],
+ ["minimum order quantity","Mindestbestellmenge","The minimum order quantity is one pallet.","Die Mindestbestellmenge ist eine Palette."],
+ ["freight costs","Frachtkosten","Freight costs are included.","Die Frachtkosten sind inklusive."],
+ ["payment terms","Zahlungsbedingungen","Our payment terms are 30 days net.","Unsere Zahlungsbedingungen sind 30 Tage netto."],
+ ["VAT","Mehrwertsteuer (USt.)","All prices are plus VAT.","Alle Preise zuzüglich Mehrwertsteuer.","VAT = value added tax."],
+ ["sample","Probe, Muster","Can you send us a sample?","Können Sie uns eine Probe schicken?"],
+ ["to top up","nachfüllen","Top up the tank with fresh emulsion.","Füll den Tank mit frischer Emulsion nach."]
+];
+const FACHJOB = [
+ ["Anfrage","Gerne schicke ich Ihnen ein Angebot.","I'd be happy to send you a quote."],
+ ["Anfrage","Für welche Anwendung brauchen Sie das Öl?","What application do you need the oil for?"],
+ ["Anfrage","Welche Freigabe wird benötigt?","Which approval is required?"],
+ ["Anfrage","Wie viel brauchen Sie ungefähr pro Jahr?","Roughly how much do you need per year?"],
+ ["Anfrage","Wir haben ein gleichwertiges Produkt.","We have an equivalent product."],
+ ["Anfrage","Wir können Ihnen eine kostenlose Probe schicken.","We can send you a free sample."],
+ ["Bestellung","Ich möchte gerne eine Bestellung aufgeben.","I'd like to place an order."],
+ ["Bestellung","Bitte schicken Sie uns Ihre Bestellnummer.","Please send us your purchase order number."],
+ ["Bestellung","Wir bestätigen Ihre Bestellung.","We confirm your order."],
+ ["Bestellung","Der Preis ist netto, zuzüglich Mehrwertsteuer.","The price is net, plus VAT."],
+ ["Bestellung","Das Angebot ist 30 Tage gültig.","The quote is valid for 30 days."],
+ ["Bestellung","Ab zehn Fässern bekommen Sie fünf Prozent Rabatt.","You get a five percent discount from ten drums."],
+ ["Lieferung","Die Ware ist lagernd.","The goods are in stock."],
+ ["Lieferung","Die Lieferzeit beträgt etwa zwei Wochen.","The lead time is about two weeks."],
+ ["Lieferung","Die Ware wird morgen versendet.","The goods will be shipped tomorrow."],
+ ["Lieferung","Können Sie den Liefertermin bestätigen?","Can you confirm the delivery date?"],
+ ["Lieferung","Die Ware kommt auf Paletten.","The goods are delivered on pallets."],
+ ["Lieferung","Ein Fass ist beschädigt angekommen.","One drum arrived damaged."],
+ ["Datenblätter","Können Sie mir das technische Datenblatt schicken?","Could you send me the technical data sheet?"],
+ ["Datenblätter","Das Sicherheitsdatenblatt gibt es auch auf Englisch.","The safety data sheet is also available in English."],
+ ["Datenblätter","Bitte tragen Sie Schutzhandschuhe.","Please wear protective gloves."],
+ ["KSS-Beratung","Die Konzentration sollte zwischen fünf und sieben Prozent liegen.","The concentration should be between five and seven percent."],
+ ["KSS-Beratung","Bitte prüfen Sie die Konzentration mit dem Refraktometer.","Please check the concentration with the refractometer."],
+ ["KSS-Beratung","Die Emulsion schäumt zu stark.","The emulsion is foaming too much."],
+ ["KSS-Beratung","Die Emulsion riecht schlecht.","The emulsion smells bad.","Das kommt oft von Bakterien im Tank."],
+ ["KSS-Beratung","Wir empfehlen einen Ölwechsel.","We recommend an oil change."],
+ ["KSS-Beratung","Wir können eine Ölanalyse machen.","We can carry out an oil analysis."],
+ ["Reklamation","Wir haben Ihre Reklamation erhalten.","We have received your complaint."],
+ ["Reklamation","Wir kümmern uns so schnell wie möglich darum.","We'll deal with it as soon as possible."]
+];
+const CARDS={};
+VOK.forEach((v,i)=>{CARDS["v"+i]={id:"v"+i,deck:"vok",en:v[0],de:v[1],ex:v[2],exDe:v[3],hint:v[4]||""}});
+JOB.forEach((j,i)=>{CARDS["j"+i]={id:"j"+i,deck:"job",cat:j[0],de:j[1],en:j[2],hint:j[3]||""}});
+FACH.forEach((v,i)=>{CARDS["f"+i]={id:"f"+i,deck:"fach",en:v[0],de:v[1],ex:v[2],exDe:v[3],hint:v[4]||""}});
+FACHJOB.forEach((j,i)=>{CARDS["fj"+i]={id:"fj"+i,deck:"job",fach:true,cat:j[0],de:j[1],en:j[2],hint:j[3]||""}});
+const isWord=c=>c.deck!=="job";
+function inFocus(c,f){if(f==="mix"||f==="hear")return true;if(f==="fach")return c.deck==="fach"||!!c.fach;if(f==="job")return c.deck==="job"&&!c.fach;return c.deck===f}
+const ALL=Object.values(CARDS);
+
+/* ---------- Speicher ---------- */
+const KEY="englisch-kompass-v2";
+const DEF={srs:{},days:{},xp:{},base:null,askedImport:false,opts:{goal:20,newPer:3,accent:"en-GB",rate:0.9}};
+let S=load();
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);return {...clone(DEF),...o,opts:{...DEF.opts,...(o.opts||{})}}}}catch(e){}return clone(DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
+const INTERVALS=[0,1,3,7,14,30,60];
+
+function practiced(t){if(S.days[t])return true;const b=S.base;return !!(b&&b.n>0&&t<b.day&&t>=b.day-b.n)}
+function streak(){let t=today(),n=0;if(!practiced(t))t--;while(practiced(t)){n++;t--}return n}
+function xpToday(){return S.xp[today()]||0}
+
+/* ---------- Sprachausgabe ---------- */
+// 1. Claude-Stimme (wenn die Seite sie bekommt), 2. Stimme des Browsers/Handys.
+let voices=[],cTts=null,ttsDenied=false,speechFail=false,failToastShown=false;
+const hasWS=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+const isWebView=/; wv\)/.test(navigator.userAgent);
+function canSpeak(){return !!cTts||(hasWS&&!speechFail&&!ttsDenied)}
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){voices=[]}}
+if(hasWS){loadVoices();try{speechSynthesis.addEventListener("voiceschanged",loadVoices)}catch(e){}}
+(async()=>{try{if(window.claude&&claude.use){const t=await claude.use("tts");if(t){cTts=t;
+  t.onState&&t.onState(({state,reason})=>{$("#stopTts").hidden=state==="idle";if(state==="idle"&&reason==="not_granted"){cTts=null;ttsDenied=true;updateTtsNote()}});updateTtsNote()}}}catch(e){}})();
+function updateTtsNote(){
+  const n=$("#ttsNote");const bad=!canSpeak();n.hidden=!bad;
+  if(bad){n.textContent=isWebView?"Der Ton funktioniert hier nicht. Öffne den Link bitte in Chrome, nicht in einer anderen App.":"Der Ton funktioniert auf diesem Gerät gerade nicht. Eine Anleitung findest du in den Einstellungen unter „Ton“.";
+    if(!failToastShown&&!$("#lesson").hidden){failToastShown=true;toast("Kein Ton? Hilfe gibt es in den Einstellungen unter „Ton“.")}}
+  const st=$("#ttsStatus");if(st)st.textContent=cTts?"Es wird die Claude-Stimme verwendet.":(bad?"Kein Ton gefunden. Bitte die Schritte unten durchgehen.":"Es wird die Stimme des Handys verwendet.");
+}
+function speak(text,slow){
+  if(cTts){cTts.speak(text,{language:"en",rate:slow?0.7:Math.max(0.7,S.opts.rate)}).catch(e=>{const c=e&&e.code;
+      if(c==="not_granted"){cTts=null;ttsDenied=true;updateTtsNote();return}
+      if(c==="stopped"||c==="no_gesture"||c==="invalid_argument"||c==="busy")return;
+      browserSpeak(text,slow)});return}
+  if(ttsDenied)return;
+  browserSpeak(text,slow);
+}
+function browserSpeak(text,slow){
+  if(!hasWS){speechFail=true;updateTtsNote();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=S.opts.accent;
+    const v=voices.find(v=>v.lang.replace("_","-")===S.opts.accent)||voices.find(v=>/^en/i.test(v.lang));
+    if(v)u.voice=v;u.rate=slow?0.6:S.opts.rate;let started=false;
+    u.onstart=()=>{started=true;if(speechFail){speechFail=false;updateTtsNote()}};
+    u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled")return;speechFail=true;updateTtsNote()};
+    speechSynthesis.speak(u);
+    setTimeout(()=>{if(!started&&!speechSynthesis.speaking&&!speechSynthesis.pending){speechFail=true;updateTtsNote()}},3000);
+  }catch(e){speechFail=true;updateTtsNote()}
+}
+function stopSpeech(){try{cTts&&cTts.stop()}catch(e){}try{hasWS&&speechSynthesis.cancel()}catch(e){}$("#stopTts").hidden=true}
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const TURTLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M20 13h2M6 15l-1 3M18 15l1 3M9 8l3 7 3-7"/></svg>';
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5.5-1.5 8 0 1.2.8 2 1.8 2 1.3 0 2-1.2 1.7-3 2.4 1.6 4 4.2 4 7a6 6 0 0 1-12 0c0-4.3 4-6.6 6-14z"/></svg>';
+
+/* ---------- Helfer ---------- */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function norm(s){return s.toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:"]/g,"").replace(/\s+/g," ").trim()}
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function words(s){return s.replace(/[.,!?]/g,"").split(/\s+/).filter(Boolean)}
+
+const VIEWS=["home","lesson","result","settings"];
+function show(v,title){VIEWS.forEach(x=>$("#"+x).hidden=x!==v);
+  const inLesson=v!=="home";$("#backBtn").hidden=!inLesson;$("#setBtn").hidden=inLesson;
+  $("#chipStreak").hidden=v==="lesson";$("#chipXp").hidden=v==="lesson";
+  $("#title").textContent=title||"Englisch Kompass";$("#title").hidden=v==="lesson";
+  $("#sheet").hidden=v!=="lesson";window.scrollTo(0,0);
+  if(v==="home"){stopSpeech();renderHome()}if(v==="settings")updateTtsNote();}
+
+/* ---------- Startseite ---------- */
+function dueCount(f){const t=today();return ALL.filter(c=>inFocus(c,f)&&S.srs[c.id]&&S.srs[c.id].due<=t).length}
+function unseen(f){return ALL.filter(c=>inFocus(c,f)&&!S.srs[c.id])}
+function renderHome(){
+  const st=streak(),t=today(),doneToday=!!S.days[t];
+  $("#cStreak").textContent=st;$("#chipStreak").classList.toggle("off",!doneToday);
+  $("#cXp").textContent=xpToday();
+  $("#hStreak").textContent=st;$("#streakLine").classList.toggle("off",!doneToday);
+  $("#hStreakTxt").textContent=st===1?"Tag in Folge":"Tage in Folge";
+  $("#hStreakSub").textContent=doneToday?"Heute erledigt. Super!":(st?"Mach heute eine Lektion, damit die Serie weiterläuft.":"Starte heute deine Serie.");
+  const names=["So","Mo","Di","Mi","Do","Fr","Sa"];let h="";
+  for(let i=6;i>=0;i--){const d=t-i,wd=new Date(d*86400000).getUTCDay();
+    h+=`<div class="day ${practiced(d)?"done":""} ${i===0?"today":""}"><div class="dot">${practiced(d)?FLAME:""}</div><span>${i===0?"Heute":names[wd]}</span></div>`}
+  $("#week").innerHTML=h;
+  const xp=xpToday(),g=S.opts.goal;
+  $("#goalText").textContent=xp>=g?`Geschafft: ${xp} von ${g} XP`:`${xp} von ${g} XP`;
+  $("#goalBar").style.width=Math.min(100,xp/g*100)+"%";$("#goalWrap").classList.toggle("green",xp>=g);
+  [["fach","#pFach"],["vok","#pVok"],["job","#pJob"]].forEach(([d,el])=>{const n=dueCount(d),u=unseen(d).length,p=$(el);
+    p.textContent=n?`${n} wiederholen`:(u?`${u} neu`:"alles gelernt");p.classList.toggle("zero",!n&&!u)});
+  $("#importCard").hidden=S.askedImport||Object.keys(S.days).length>0;
+}
+
+/* ---------- Aufgaben erzeugen ---------- */
+function optsFrom(correct,pool,n=3){const out=[correct];for(const p of shuffle(pool)){if(out.length>n)break;if(!out.some(o=>norm(o)===norm(p)))out.push(p)}return shuffle(out)}
+function makeTask(c,kind){
+  const vokPool=ALL.filter(x=>x.deck===c.deck),jobPool=ALL.filter(x=>x.deck==="job"&&!!x.fach===!!c.fach);
+  const isNew=!S.srs[c.id];
+  switch(kind){
+    case "mcDe": return {c,kind,isNew,title:"Was bedeutet das?",say:c.en,big:c.en,options:optsFrom(c.de,vokPool.map(x=>x.de)),answer:c.de};
+    case "mcEn": return {c,kind,title:"Wähle das passende englische Wort",big:c.de,options:optsFrom(c.en,vokPool.map(x=>x.en)),answer:c.en,sayAfter:c.en};
+    case "type": return {c,kind,title:"Schreib das auf Englisch",big:c.de,answer:c.en,sayAfter:c.en};
+    case "buildEx": return {c,kind,title:"Übersetze diesen Satz",sent:c.exDe,answer:c.ex,bank:bank(c.ex),sayAfter:c.ex};
+    case "listenMc": {const en=isWord(c)?c.ex:c.en,de=isWord(c)?c.exDe:c.de;
+      const pool=ALL.map(x=>isWord(x)?x.exDe:x.de);
+      return {c,kind,title:"Was hast du gehört?",listen:en,options:optsFrom(de,pool),answer:de,reveal:en}}
+    case "listenBuild": {const en=isWord(c)?c.ex:c.en;return {c,kind,title:"Tippe, was du hörst",listen:en,answer:en,bank:bank(en)}}
+    case "buildJob": return {c,kind,title:"Wie sagt man das auf Englisch?",sent:c.de,tag:c.cat,answer:c.en,bank:bank(c.en),sayAfter:c.en};
+    case "mcJob": return {c,kind,title:"Was passt?",sent:c.de,tag:c.cat,options:optsFrom(c.en,jobPool.map(x=>x.en),2),answer:c.en,sayAfter:c.en};
+  }
+}
+function bank(sentence){const w=words(sentence);const others=shuffle(ALL.map(x=>isWord(x)?x.ex:x.en).filter(s=>s!==sentence)).flatMap(words)
+  .filter(x=>!w.some(y=>y.toLowerCase()===x.toLowerCase()));const extra=[...new Set(others)].slice(0,Math.min(4,Math.max(2,Math.round(w.length/2))));
+  return shuffle(w.concat(extra))}
+function kindsFor(c,focus){
+  const box=S.srs[c.id]?.box||0,hear=canSpeak();
+  if(focus==="hear")return c.deck==="job"?["listenBuild","listenMc"]:["listenMc","listenBuild"];
+  if(isWord(c)){
+    if(!S.srs[c.id])return ["mcDe","mcEn"];
+    const k=["mcEn","buildEx"];if(box>=1)k.push("type");if(hear)k.push("listenMc");if(box<1)k.push("mcDe");return [shuffle(k)[0]];
+  }else{
+    if(!S.srs[c.id])return ["mcJob","buildJob"];
+    const k=["buildJob"];if(hear)k.push("listenBuild","listenMc");if(box<1)k.push("mcJob");return [shuffle(k)[0]];
+  }
+}
+function pickItems(focus){
+  const t=today();const deckOk=c=>inFocus(c,focus);
+  const due=shuffle(ALL.filter(c=>deckOk(c)&&S.srs[c.id]&&S.srs[c.id].due<=t)).sort((a,b)=>S.srs[a.id].due-S.srs[b.id].due);
+  const fresh=ALL.filter(c=>deckOk(c)&&!S.srs[c.id]);
+  // gemischt: abwechselnd aus Wortschatz und Arbeit
+  let freshPick=[];if(focus==="mix"){const groups=[fresh.filter(c=>c.deck==="fach"),fresh.filter(c=>c.fach),fresh.filter(c=>c.deck==="vok"),fresh.filter(c=>c.deck==="job"&&!c.fach)];
+    const start=today()%groups.length;for(let r=0;freshPick.length<S.opts.newPer&&r<40;r++)for(let g=0;g<groups.length&&freshPick.length<S.opts.newPer;g++){const x=groups[(start+g)%groups.length][r];if(x)freshPick.push(x)}}
+  else freshPick=fresh.slice(0,S.opts.newPer);
+  if(focus==="hear")freshPick=[];
+  let items=freshPick.concat(due.slice(0,8-freshPick.length));
+  if(items.length<6){const seen=shuffle(ALL.filter(c=>deckOk(c)&&S.srs[c.id]&&!items.includes(c))).sort((a,b)=>S.srs[a.id].box-S.srs[b.id].box);
+    items=items.concat(seen.slice(0,6-items.length))}
+  if(items.length<6)items=items.concat(shuffle(fresh.filter(c=>!items.includes(c))).slice(0,6-items.length));
+  return items;
+}
+
+/* ---------- Lektion ---------- */
+let LES=null;
+function startLesson(focus){
+  if(focus==="hear"&&!canSpeak())return toast("Der Ton funktioniert gerade nicht. Hilfe gibt es in den Einstellungen unter „Ton“.");
+  const items=pickItems(focus);let tasks=[];
+  items.forEach(c=>kindsFor(c,focus).forEach(k=>tasks.push(makeTask(c,k))));
+  // neue Karten zuerst, sonst gemischt
+  const newT=tasks.filter(x=>!S.srs[x.c.id]),oldT=shuffle(tasks.filter(x=>S.srs[x.c.id]));
+  tasks=[];const ordered=[];newT.forEach((x,i)=>{ordered.push(x);if(oldT.length)ordered.push(oldT.shift())});tasks=ordered.concat(oldT).slice(0,12);
+  LES={focus,tasks,i:0,total:tasks.length,doneCount:0,wrong:new Set(),right:0,mistakes:0,startedAt:Date.now()};
+  show("lesson");renderTask();
+}
+let pick=null,built=[];
+function renderTask(){
+  const T=LES.tasks[LES.i];pick=null;built=[];
+  $("#lesBar").style.width=(LES.doneCount/LES.total*100)+"%";
+  let h="";
+  if(T.isNew)h+=`<span class="new">Neues Wort</span>`;
+  if(T.retry)h+=`<span class="new">Nochmal</span>`;
+  h+=`<h2>${esc(T.title)}</h2>`;
+  if(T.big!==undefined)h+=`<div class="prompt">${T.say?`<button class="spk small" id="sayBig" aria-label="Anhören">${SPK}</button>`:""}<span class="word">${esc(T.big)}</span></div>`;
+  if(T.sent)h+=`${T.tag?`<span class="pill zero" style="align-self:flex-start">${esc(T.tag)}</span>`:""}<div class="prompt"><span class="sent">${esc(T.sent)}</span></div>`;
+  if(T.listen)h+=`<div class="listen"><button class="spk" id="play" aria-label="Abspielen">${SPK}</button><button class="spk small" id="slow" aria-label="Langsam abspielen">${TURTLE}</button></div>`;
+  if(T.options)h+=`<div class="opts">${T.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+  if(T.bank)h+=`<div class="answer-line" id="line"></div><div class="bank" id="bank">${T.bank.map((w,i)=>`<button class="tile" data-i="${i}">${esc(w)}</button>`).join("")}</div>`;
+  if(T.kind==="type")h+=`<input type="text" class="typein" id="typein" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Auf Englisch eingeben" aria-label="Antwort auf Englisch">`;
+  $("#task").innerHTML=h;
+  if(T.say){$("#sayBig").onclick=()=>speak(T.say);speak(T.say)}
+  if(T.listen){$("#play").onclick=()=>speak(T.listen);$("#slow").onclick=()=>speak(T.listen,true);speak(T.listen)}
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");pick=T.options[+b.dataset.i];setCheck(true)});
+  if(T.bank){document.querySelectorAll("#bank .tile").forEach(b=>b.onclick=()=>{b.classList.add("used");built.push(+b.dataset.i);if(T.listen)speak(T.bank[+b.dataset.i]);renderLine(T)})}
+  if(T.kind==="type"){const inp=$("#typein");inp.oninput=()=>setCheck(inp.value.trim().length>0);inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim())check()};setTimeout(()=>inp.focus(),100)}
+  sheetIdle();
+}
+function renderLine(T){
+  $("#line").innerHTML=built.map((bi,k)=>`<button class="tile" data-k="${k}">${esc(T.bank[bi])}</button>`).join("");
+  document.querySelectorAll("#line .tile").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const bi=built[k];built.splice(k,1);
+    document.querySelector(`#bank .tile[data-i="${bi}"]`).classList.remove("used");renderLine(T)});
+  setCheck(built.length>0);
+}
+function sheetIdle(){const s=$("#sheet");s.className="sheet";$("#sheetIn").innerHTML=`<button class="check" id="checkBtn" disabled>Überprüfen</button>`;$("#checkBtn").onclick=check}
+function setCheck(on){const b=$("#checkBtn");if(b)b.disabled=!on}
+function check(){
+  const T=LES.tasks[LES.i];let ok=false,typo=false;
+  if(T.options)ok=pick===T.answer;
+  else if(T.bank)ok=norm(built.map(i=>T.bank[i]).join(" "))===norm(T.answer);
+  else if(T.kind==="type"){const a=norm($("#typein").value).replace(/^to /,""),b=norm(T.answer).replace(/^to /,"");
+    ok=a===b;if(!ok&&b.length>4&&lev(a,b)<=1){ok=true;typo=true}$("#typein").disabled=true}
+  document.querySelectorAll(".opt,.tile").forEach(x=>x.disabled=true);
+  if(ok){LES.right++}else{LES.mistakes++;LES.wrong.add(T.c.id);LES.tasks.push({...T,retry:true,isNew:false})}
+  if(ok)LES.doneCount++;
+  $("#lesBar").style.width=(LES.doneCount/LES.total*100)+"%";
+  const s=$("#sheet");s.className="sheet "+(ok?"ok":"no");
+  let h=`<h3>${ok?(typo?"Richtig, mit kleinem Tippfehler":["Richtig!","Super!","Genau!","Sehr gut!"][Math.floor(Math.random()*4)]):"Leider falsch"}</h3>`;
+  if(!ok||typo||T.reveal)h+=`<p class="sol">${!ok?"Richtig ist: ":""}${esc(T.reveal&&ok?T.reveal:T.answer)}</p>`;
+  if(T.reveal&&!ok)h+=`<p class="note">Gesagt wurde: ${esc(T.reveal)}</p>`;
+  if(T.c.hint&&(T.isNew||!ok))h+=`<p class="hint"><b>Tipp:</b> ${esc(T.c.hint)}</p>`;
+  if(T.isNew&&isWord(T.c))h+=`<p class="note">${esc(T.c.en)} = ${esc(T.c.de)}</p>`;
+  h+=`<button class="check" id="nextBtn">Weiter</button>`;
+  $("#sheetIn").innerHTML=h;$("#nextBtn").onclick=next;$("#nextBtn").focus();
+  if(T.sayAfter)speak(T.sayAfter);
+}
+function next(){
+  LES.i++;
+  if(LES.i>=LES.tasks.length)return finish();
+  renderTask();
+}
+function finish(){
+  const t=today();const seen=new Set(LES.tasks.map(x=>x.c.id));
+  seen.forEach(id=>{const st=S.srs[id];let box=st?st.box:0;
+    if(LES.wrong.has(id)){S.srs[id]={box:0,due:t+1}}
+    else{box=Math.min(box+1,6);S.srs[id]={box,due:t+INTERVALS[box]}}});
+  const firstToday=!S.days[t];
+  const perfect=LES.mistakes===0;const xp=10+(perfect?5:0);
+  const before=xpToday();S.xp[t]=before+xp;S.days[t]=(S.days[t]||0)+1;save();
+  const goalHit=before<S.opts.goal&&S.xp[t]>=S.opts.goal;
+  const mins=Math.max(1,Math.round((Date.now()-LES.startedAt)/60000));
+  const acc=Math.round(LES.right/(LES.right+LES.mistakes)*100);
+  const st=streak();
+  $("#result").innerHTML=`
+    ${firstToday?`<div class="streakline pop" style="justify-content:center"><span class="big">${st}</span><b>${st===1?"Tag":"Tage"} in Folge</b></div>`:""}
+    <div class="xpbig pop">+${xp} XP</div>
+    <h2>${perfect?"Fehlerfrei, großartig!":"Lektion geschafft!"}</h2>
+    <p class="note">${goalHit?"Tagesziel erreicht. ":""}${firstToday?"Deine Serie ist für heute gesichert.":""}</p>
+    <div class="boxes"><div><b>${acc}%</b><span>Treffsicherheit</span></div><div><b>${seen.size}</b><span>Wörter und Sätze</span></div><div><b>${mins}</b><span>${mins===1?"Minute":"Minuten"}</span></div></div>
+    <div class="btns" style="justify-content:center;width:100%"><button class="primary" id="again">Noch eine Lektion</button><button class="secondary" id="toHome">Fertig</button></div>`;
+  show("result","Geschafft");$("#cStreak").textContent=st;$("#chipStreak").classList.remove("off");$("#cXp").textContent=S.xp[t];
+  $("#again").onclick=()=>startLesson(LES.focus);$("#toHome").onclick=()=>show("home");
+}
+
+/* ---------- Einstellungen ---------- */
+function bindOpts(){
+  [["optGoal","goal",1],["optNew","newPer",1],["optAccent","accent",0],["optRate","rate",1]].forEach(([id,k,num])=>{const el=$("#"+id);el.value=String(S.opts[k]);
+    el.onchange=()=>{S.opts[k]=num?+el.value:el.value;save()}});
+  $("#setStreak").value=String(baseUntilYesterday());
+}
+function baseUntilYesterday(){let t=today()-1,n=0;while(practiced(t)){n++;t--}return n}
+function setBase(n){n=Math.max(0,Math.min(5000,Math.floor(n)||0));
+  // Serie bis gestern = n Tage: echte Tage bleiben, Rest wird als Vorgeschichte gezählt
+  const t=today();let real=0,d=t-1;while(S.days[d]){real++;d--}
+  S.base={n:Math.max(0,n-real),day:t-real};S.askedImport=true;save()}
+$("#impOk").onclick=()=>{const n=+$("#impN").value;if(!(n>0))return toast("Bitte eine Zahl eingeben");setBase(n);toast(`Serie von ${n} Tagen übernommen`);renderHome()};
+$("#impNo").onclick=()=>{S.askedImport=true;save();renderHome()};
+$("#setStreakOk").onclick=()=>{setBase(+$("#setStreak").value);toast("Serie gespeichert")};
+$("#testVoice").onclick=()=>{speechFail=false;speak("Hello! This is how I sound. Have a nice evening.");setTimeout(updateTtsNote,3200)};
+$("#stopTts").onclick=stopSpeech;
+$("#mkBackup").onclick=()=>{try{$("#backup").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){toast("Das hat nicht geklappt")}};
+$("#copyBackup").onclick=()=>{const v=$("#backup").value;if(!v)return toast("Zuerst „Code anzeigen“ tippen");
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast("Kopiert")).catch(()=>{$("#backup").select();toast("Text ist markiert, jetzt kopieren")});else{$("#backup").select();toast("Text ist markiert, jetzt kopieren")}};
+let resetArm=false,loadArm=false;
+$("#loadBackup").onclick=()=>{const v=$("#backup").value.trim();if(!v)return toast("Zuerst einen Code einfügen");
+  if(!loadArm){loadArm=true;$("#loadBackup").textContent="Wirklich ersetzen?";setTimeout(()=>{loadArm=false;$("#loadBackup").textContent="Code einspielen"},4000);return}
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o.srs)throw 0;S={...clone(DEF),...o,opts:{...DEF.opts,...(o.opts||{})}};save();bindOpts();toast("Fortschritt wiederhergestellt")}
+  catch(e){toast("Der Code ist ungültig. Bitte vollständig einfügen.")}loadArm=false;$("#loadBackup").textContent="Code einspielen"};
+$("#resetBtn").onclick=()=>{if(!resetArm){resetArm=true;$("#resetBtn").textContent="Sicher? Nochmal tippen";setTimeout(()=>{resetArm=false;$("#resetBtn").textContent="Fortschritt löschen"},4000);return}
+  const o=S.opts;S=clone(DEF);S.opts=o;save();resetArm=false;$("#resetBtn").textContent="Fortschritt löschen";bindOpts();toast("Fortschritt gelöscht")};
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>startLesson(b.dataset.go));
+$("#backBtn").onclick=()=>show("home");
+$("#setBtn").onclick=()=>{bindOpts();show("settings","Einstellungen")};
+show("home");
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body></html>
